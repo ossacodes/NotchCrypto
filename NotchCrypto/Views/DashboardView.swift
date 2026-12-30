@@ -165,6 +165,30 @@ struct DashboardView: View {
 
     private var marketsContent: some View {
         VStack(spacing: 8) {
+            if let slot = state.pickingMainSlot {
+                HStack(spacing: 8) {
+                    Image(systemName: "hand.tap.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(DS.orange)
+                    Text("Choose the \(slot.title) main coin — tap any coin to set it")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    Button { state.cancelPickingMainCoin() } label: {
+                        Text("Cancel")
+                            .font(.system(size: 10.5, weight: .bold))
+                            .foregroundStyle(DS.textPrimary)
+                            .padding(.horizontal, 9).padding(.vertical, 5)
+                            .background(DS.fillStrong).clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cancel choosing main coin")
+                }
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(DS.fillSubtle)
+                .clipShape(Capsule())
+            }
             HStack {
                 DS.cardLabel("All Markets", icon: "chart.bar.fill")
                 Spacer()
@@ -363,7 +387,8 @@ struct DashboardView: View {
     }
 
     private var settingsContent: some View {
-        VStack(spacing: 8) {
+        ScrollView(.vertical) {
+        VStack(spacing: 7) {
             HStack {
                 DS.cardLabel("Settings", icon: "gearshape.fill")
                 Spacer()
@@ -426,9 +451,10 @@ struct DashboardView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).widgetCardPaddingOnly()
             }
+            mainCoinsCard
             VStack(alignment: .leading, spacing: 6) {
                 DS.cardLabel("About", icon: "info.circle.fill")
-                Text("NotchCrypto shows live crypto prices, market cap, dominance, sentiment and per-coin analysis straight from your MacBook notch. Prices stream in realtime over websocket (Binance trade feed, Coinbase fallback) between periodic full syncs. Hover the notch to expand, move away (or press Esc) to collapse. Data: Binance, Coinbase, CoinGecko & Alternative.me — not financial advice.")
+                Text("Live crypto prices, market cap, dominance, sentiment & per-coin analysis from your notch. Realtime websocket (Binance → Coinbase fallback) plus periodic full syncs. Hover to expand, Esc to collapse. Not financial advice.")
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -471,7 +497,7 @@ struct DashboardView: View {
                                    subtitle: "Move the pointer over the notch",
                                    isOn: state.hoverToExpand) { state.hoverToExpand.toggle() }
                     settingsToggle(title: "Flash on tick",
-                                   subtitle: "Prices flash green/red as they move — prices still update instantly when off",
+                                   subtitle: "Green/red flash as prices move",
                                    isOn: state.flashOnTick) { state.flashOnTick.toggle() }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).widgetCardPaddingOnly()
@@ -485,6 +511,80 @@ struct DashboardView: View {
             }
             Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    // MARK: Main coins (featured left/right trackers in the notch strip)
+
+    private var mainCoinsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                DS.cardLabel("Main Coins", icon: "star.circle.fill")
+                Spacer()
+                Text("either side of the notch camera")
+                    .font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textTertiary)
+            }
+            HStack(spacing: 8) {
+                mainCoinSlot(.left)
+                mainCoinSlot(.right)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).widgetCardPaddingOnly()
+    }
+
+    private func mainCoinSlot(_ slot: MainSlot) -> some View {
+        let coin = slot == .left ? state.mainLeft : state.mainRight
+        let currentId = slot == .left ? state.mainLeftId : state.mainRightId
+        let title = slot == .left ? "Left main" : "Right main"
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(title.uppercased())
+                .font(.system(size: 8, weight: .semibold)).tracking(1.0)
+                .foregroundStyle(DS.textTertiary)
+            HStack(spacing: 8) {
+                if let coin { CoinAvatar(coin: coin, size: 26) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(coin?.name ?? "—")
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    Text(coin.map { "\($0.upperSymbol) · \(Fmt.compactPrice($0.currentPrice, currency: state.currency))" } ?? "")
+                        .font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textTertiary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Menu {
+                    ForEach(Array(state.coins.prefix(10))) { c in
+                        Button { state.assignMainCoin(slot, c) } label: {
+                            if c.id == currentId {
+                                Label("\(c.name) · \(c.upperSymbol)", systemImage: "checkmark")
+                            } else {
+                                Text("\(c.name) · \(c.upperSymbol)")
+                            }
+                        }
+                    }
+                    Divider()
+                    Button { state.beginPickingMainCoin(slot) } label: {
+                        Label("Browse all coins…", systemImage: "magnifyingglass")
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("Change")
+                            .font(.system(size: 10.5, weight: .bold)).foregroundStyle(DS.textPrimary)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8, weight: .bold)).foregroundStyle(DS.textPrimary)
+                    }
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(DS.fillSubtle).clipShape(Capsule())
+                }
+                .menuStyle(.borderlessButton)
+                .accessibilityLabel("Change \(title.lowercased()) coin")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(DS.inputBg)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func settingsToggle(title: String, subtitle: String, isOn: Bool, action: @escaping () -> Void) -> some View {

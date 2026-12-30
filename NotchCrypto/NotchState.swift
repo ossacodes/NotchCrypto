@@ -20,6 +20,14 @@ enum NotchTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// Which of the two featured "main coin" slots (either side of the notch
+/// camera in the collapsed strip / menu-bar popover) is being chosen.
+enum MainSlot {
+    case left, right
+    var other: MainSlot { self == .left ? .right : .left }
+    var title: String { self == .left ? "left" : "right" }
+}
+
 /// Single source of truth for the panel: market data + panel UI state.
 @MainActor
 final class NotchState: ObservableObject {
@@ -83,6 +91,17 @@ final class NotchState: ObservableObject {
     @Published var appTheme: AppTheme {
         didSet { UserDefaults.standard.set(appTheme.rawValue, forKey: "appTheme") }
     }
+    /// Featured coins shown in the collapsed notch strip and menu-bar
+    /// popover (left/right of the camera). Defaults: BTC / ETH.
+    @Published var mainLeftId: String {
+        didSet { UserDefaults.standard.set(mainLeftId, forKey: "mainLeftCoinId") }
+    }
+    @Published var mainRightId: String {
+        didSet { UserDefaults.standard.set(mainRightId, forKey: "mainRightCoinId") }
+    }
+    /// Non-nil while the user is picking a main coin in Markets
+    /// (Settings → Main Coins → Browse all coins…).
+    @Published var pickingMainSlot: MainSlot?
 
     private var timerTask: Task<Void, Never>?
     private var detailTask: Task<Void, Never>?
@@ -90,6 +109,12 @@ final class NotchState: ObservableObject {
     var coins: [Coin] { snapshot.coins }
     var btc: Coin? { coins.first { $0.id == "bitcoin" } ?? coins.first }
     var eth: Coin? { coins.first { $0.id == "ethereum" } }
+
+    /// The featured left coin (falls back to BTC/first coin if the chosen
+    /// coin is delisted or not loaded yet).
+    var mainLeft: Coin? { coins.first { $0.id == mainLeftId } ?? btc }
+    /// The featured right coin (falls back to ETH).
+    var mainRight: Coin? { coins.first { $0.id == mainRightId } ?? eth ?? coins.dropFirst().first }
 
     var selectedCoin: Coin? {
         guard let id = selectedCoinId else { return nil }
@@ -156,6 +181,8 @@ final class NotchState: ObservableObject {
         flashOnTick = UserDefaults.standard.object(forKey: "flashOnTick") as? Bool ?? true
         appTheme = UserDefaults.standard.string(forKey: "appTheme")
             .flatMap(AppTheme.init(rawValue:)) ?? .dark
+        mainLeftId = UserDefaults.standard.string(forKey: "mainLeftCoinId") ?? "bitcoin"
+        mainRightId = UserDefaults.standard.string(forKey: "mainRightCoinId") ?? "ethereum"
         snapshot = CryptoService.demoSnapshot(currency: savedCurrency)
         startTimer()
         startRealtime()
@@ -306,6 +333,11 @@ final class NotchState: ObservableObject {
     // MARK: Selection / detail
 
     func selectCoin(_ coin: Coin) {
+        // While picking a main coin in Markets, a tap assigns instead of opening.
+        if let slot = pickingMainSlot {
+            assignMainCoin(slot, coin, fromPicker: true)
+            return
+        }
         // Searched coins live outside the loaded universe until opened:
         // adopt them into the snapshot so detail lookups/realtime work.
         if !snapshot.coins.contains(where: { $0.id == coin.id }) {
@@ -330,6 +362,44 @@ final class NotchState: ObservableObject {
                 }
             }
         }
+    }
+
+    // MARK: Main coins (featured left/right trackers)
+
+    private func mainId(for slot: MainSlot) -> String {
+        slot == .left ? mainLeftId : mainRightId
+    }
+
+    private func setMainId(_ slot: MainSlot, _ id: String) {
+        if slot == .left { mainLeftId = id } else { mainRightId = id }
+    }
+
+    /// Assign a coin to a main slot. Picking the coin currently in the other
+    /// slot swaps the two, so the featured pair always stays distinct.
+    /// `fromPicker` = chosen in Markets browse mode: adopt the coin, end the
+    /// pick session and return to Settings.
+    func assignMainCoin(_ slot: MainSlot, _ coin: Coin, fromPicker: Bool = false) {
+        if !snapshot.coins.contains(where: { $0.id == coin.id }) {
+            snapshot.coins.append(coin)
+        }
+        if coin.id == mainId(for: slot.other) {
+            setMainId(slot.other, mainId(for: slot))
+        }
+        setMainId(slot, coin.id)
+        if fromPicker {
+            pickingMainSlot = nil
+            tab = .settings
+        }
+    }
+
+    func beginPickingMainCoin(_ slot: MainSlot) {
+        pickingMainSlot = slot
+        closeDetail()
+        tab = .markets
+    }
+
+    func cancelPickingMainCoin() {
+        pickingMainSlot = nil
     }
 
     func setDetailRange(_ range: ChartRange) {
@@ -377,6 +447,7 @@ final class NotchState: ObservableObject {
         guard isExpanded else { return }
         isExpanded = false
         closeDetail()
+        pickingMainSlot = nil
         tab = .home
         searchText = ""
     }

@@ -8,8 +8,9 @@ on hover/click into a full dashboard.
 
 ## What you see
 
-**Collapsed (in the notch)** — BTC price + 24h change left of the camera,
-ETH right of it (the camera physically covers the middle on notch Macs).
+**Collapsed (in the notch)** — your two chosen main coins' prices + 24h change
+either side of the camera (the camera physically covers the middle on notch
+Macs; defaults BTC left / ETH right, changeable in Settings → Main Coins)
 On non-notch displays a live sparkline + Fear & Greed pill fill the middle.
 
 **Expanded (700 × 588, flush with the top edge)**
@@ -37,7 +38,9 @@ sentiment gauge, dominance rings, and a 24h heatmap of all coins.
 
 **Settings** — currency (USD/EUR/GBP), full-sync interval (30/60/120s), appearance
 (Dark / Light / System — light theme switches the whole panel, including the menu-bar
-popover), hover-to-expand toggle, “flash on tick” toggle (disable the green/red
+popover), main coins (choose which coins track either side of the notch — quick-pick
+the top 10 or browse/search every listed coin), hover-to-expand toggle,
+“flash on tick” toggle (disable the green/red
 price-flash animation; realtime prices themselves keep updating), live feed status,
 keyboard shortcuts.
 

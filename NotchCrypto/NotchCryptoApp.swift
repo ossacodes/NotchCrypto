@@ -11,8 +11,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let c = PanelController(state: sharedState)
         controller = c
 
-        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8 --qa-theme=light|dark|system --qa-search=turbo
+        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8 --qa-theme=light|dark|system --qa-search=turbo --qa-main-left=solana --qa-main-right=dogecoin
         let args = ProcessInfo.processInfo.arguments
+        if let arg = args.first(where: { $0.hasPrefix("--qa-main-left=") }) {
+            sharedState.mainLeftId = String(arg.dropFirst("--qa-main-left=".count))
+        }
+        if let arg = args.first(where: { $0.hasPrefix("--qa-main-right=") }) {
+            sharedState.mainRightId = String(arg.dropFirst("--qa-main-right=".count))
+        }
         if let searchArg = args.first(where: { $0.hasPrefix("--qa-search=") }) {
             sharedState.searchText = String(searchArg.dropFirst("--qa-search=".count))
         }
@@ -97,20 +103,20 @@ private struct MenuBarContent: View {
                 Spacer()
             }
 
-            if let btc = state.btc, let eth = state.eth {
+            if let mainLeft = state.mainLeft, let mainRight = state.mainRight {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("BTC \(Fmt.compactPrice(btc.currentPrice, currency: state.currency))")
+                        Text("\(mainLeft.upperSymbol) \(Fmt.compactPrice(mainLeft.currentPrice, currency: state.currency))")
                             .font(.system(size: 12, weight: .bold)).foregroundStyle(DS.textPrimary)
-                        Text(Fmt.percent(btc.priceChange24h) + " 24h")
-                            .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(btc.priceChange24h))
+                        Text(Fmt.percent(mainLeft.priceChange24h) + " 24h")
+                            .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(mainLeft.priceChange24h))
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text("ETH \(Fmt.compactPrice(eth.currentPrice, currency: state.currency))")
+                        Text("\(mainRight.upperSymbol) \(Fmt.compactPrice(mainRight.currentPrice, currency: state.currency))")
                             .font(.system(size: 12, weight: .bold)).foregroundStyle(DS.textPrimary)
-                        Text(Fmt.percent(eth.priceChange24h) + " 24h")
-                            .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(eth.priceChange24h))
+                        Text(Fmt.percent(mainRight.priceChange24h) + " 24h")
+                            .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(mainRight.priceChange24h))
                     }
                 }
                 .padding(10)
