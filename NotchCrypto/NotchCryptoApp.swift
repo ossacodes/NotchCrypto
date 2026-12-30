@@ -11,8 +11,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let c = PanelController(state: sharedState)
         controller = c
 
-        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8 --qa-theme=light|dark|system
+        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8 --qa-theme=light|dark|system --qa-search=turbo
         let args = ProcessInfo.processInfo.arguments
+        if let searchArg = args.first(where: { $0.hasPrefix("--qa-search=") }) {
+            sharedState.searchText = String(searchArg.dropFirst("--qa-search=".count))
+        }
         if let themeArg = args.first(where: { $0.hasPrefix("--qa-theme=") }) {
             let raw = String(themeArg.dropFirst("--qa-theme=".count)).lowercased()
             if let theme = AppTheme(rawValue: raw.capitalized) { sharedState.appTheme = theme }
@@ -30,6 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let coin = sharedState.coins.first(where: { $0.id == id }) {
                 sharedState.selectedCoinId = coin.id
                 sharedState.detailSeries = coin.sparkline
+            } else {
+                // Coin outside the loaded top 250 (e.g. a remote search hit):
+                // fetch it by id and open it through the normal select path.
+                let cur = sharedState.currency
+                Task {
+                    if let coin = await CryptoService.fetchCoinsByIds([id], currency: cur)?.first {
+                        sharedState.selectCoin(coin)
+                    }
+                }
             }
             sharedState.isExpanded = true
         }

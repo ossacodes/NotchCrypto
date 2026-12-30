@@ -12,7 +12,9 @@ struct CoinRow: View {
             Text("\(coin.rank ?? 0)")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(DS.textTertiary)
-                .frame(width: 16, alignment: .center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 32, alignment: .trailing)
 
             CoinAvatar(coin: coin, size: 28)
 

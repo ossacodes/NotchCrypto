@@ -11,6 +11,10 @@ enum CryptoService {
 
     private static func get(_ urlString: String) async throws -> Data {
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
+        return try await get(url)
+    }
+
+    private static func get(_ url: URL) async throws -> Data {
         var req = URLRequest(url: url)
         req.setValue("NotchCrypto/1.0 macOS", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -50,7 +54,7 @@ enum CryptoService {
 
     static func fetchCoins(currency: CryptoCurrency) async -> [Coin]? {
         let url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=\(currency.code)"
-            + "&order=market_cap_desc&per_page=12&page=1&sparkline=true"
+            + "&order=market_cap_desc&per_page=250&page=1&sparkline=true"
             + "&price_change_percentage=24h,7d&locale=en"
         do {
             let data = try await get(url)
@@ -143,6 +147,73 @@ enum CryptoService {
             return prices.isEmpty ? nil : prices
         } catch {
             return nil
+        }
+    }
+
+    // MARK: Search — every CoinGecko-listed coin, not just the loaded top 250
+
+    private struct SearchResponse: Codable {
+        struct Hit: Codable {
+            let id: String
+            let name: String
+            let symbol: String
+            let rank: Int?
+            enum CodingKeys: String, CodingKey {
+                case id, name, symbol
+                case rank = "market_cap_rank"
+            }
+        }
+        let coins: [Hit]
+    }
+
+    /// Full market rows for specific coin ids (price, sparkline, % changes…).
+    static func fetchCoinsByIds(_ ids: [String], currency: CryptoCurrency) async -> [Coin]? {
+        guard !ids.isEmpty else { return nil }
+        var comps = URLComponents(string: "https://api.coingecko.com/api/v3/coins/markets")
+        comps?.queryItems = [
+            URLQueryItem(name: "vs_currency", value: currency.code),
+            URLQueryItem(name: "ids", value: ids.joined(separator: ",")),
+            URLQueryItem(name: "order", value: "market_cap_desc"),
+            URLQueryItem(name: "sparkline", value: "true"),
+            URLQueryItem(name: "price_change_percentage", value: "24h,7d"),
+            URLQueryItem(name: "locale", value: "en"),
+        ]
+        guard let url = comps?.url else { return nil }
+        do {
+            let data = try await get(url)
+            return try JSONDecoder().decode([Coin].self, from: data)
+        } catch {
+            return nil
+        }
+    }
+
+    /// Live search across all CoinGecko listings. Top hits are enriched with
+    /// market data so they render and open exactly like loaded coins; if the
+    /// enrichment call fails, light stubs are returned (selecting one fetches
+    /// its full row on demand — see NotchState.selectCoin).
+    static func searchCoins(query: String, currency: CryptoCurrency) async -> [Coin] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return [] }
+        var comps = URLComponents(string: "https://api.coingecko.com/api/v3/search")
+        comps?.queryItems = [URLQueryItem(name: "query", value: q)]
+        guard let url = comps?.url else { return [] }
+        let hits: [SearchResponse.Hit]
+        do {
+            let data = try await get(url)
+            hits = Array(try JSONDecoder().decode(SearchResponse.self, from: data).coins.prefix(15))
+        } catch {
+            return []
+        }
+        guard !hits.isEmpty else { return [] }
+
+        if let enriched = await fetchCoinsByIds(hits.map(\.id), currency: currency), !enriched.isEmpty {
+            // Restore search-relevance order (markets call sorts by market cap).
+            let order = Dictionary(uniqueKeysWithValues: hits.enumerated().map { ($1.id, $0) })
+            return enriched.sorted { (order[$0.id] ?? .max) < (order[$1.id] ?? .max) }
+        }
+        return hits.map { hit in
+            Coin(id: hit.id, symbol: hit.symbol.lowercased(), name: hit.name,
+                 currentPrice: 0, sparkline: [], rank: hit.rank)
         }
     }
 

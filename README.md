@@ -22,7 +22,9 @@ On non-notch displays a live sparkline + Fear & Greed pill fill the middle.
   - **Ethereum** — price, 24h/7d, volume bars
   - **Fear & Greed** — big index value + semicircular gauge
 - **Top Coins** — rank, coin avatar, name, market cap, sparkline, price, 24h %,
-  star to pin to the watchlist; search filters instantly
+  star to pin to the watchlist; search filters instantly and also searches live
+  across *every* CoinGecko-listed coin (not just the loaded top 250), so obscure
+  coins are findable and openable too
 - Bottom pill toolbar (like the reference): Home · Markets · Watchlist · Analysis · Settings
 
 **Coin detail** (click any coin) — large area chart with 24H/7D/30D/1Y ranges,

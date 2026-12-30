@@ -139,13 +139,20 @@ struct DashboardView: View {
                     searchField
                 }
                 VStack(spacing: 0) {
-                    ForEach(Array(state.filteredCoins.prefix(4))) { coin in
+                    ForEach(Array(state.displayCoins.prefix(4))) { coin in
                         CoinRow(coin: coin)
-                        if coin.id != state.filteredCoins.prefix(4).last?.id {
+                        if coin.id != state.displayCoins.prefix(4).last?.id {
                             Divider().background(DS.divider).padding(.leading, 52)
                         }
                     }
-                    if state.filteredCoins.isEmpty {
+                    if state.displayCoins.isEmpty && state.isSearchingRemote {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Searching all listed coins…")
+                                .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    } else if state.displayCoins.isEmpty {
                         Text("No coins match “\(state.searchText)”")
                             .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textSecondary)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
@@ -167,11 +174,23 @@ struct DashboardView: View {
             }
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(Array(state.filteredCoins.enumerated()), id: \.offset) { i, coin in
+                    ForEach(Array(state.displayCoins.enumerated()), id: \.offset) { i, coin in
                         CoinRow(coin: coin)
-                        if i < state.filteredCoins.count - 1 {
+                        if i < state.displayCoins.count - 1 {
                             Divider().background(DS.divider).padding(.leading, 52)
                         }
+                    }
+                    if state.displayCoins.isEmpty && state.isSearchingRemote {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Searching all listed coins…")
+                                .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    } else if state.displayCoins.isEmpty {
+                        Text("No coins match “\(state.searchText)” — try a name or symbol")
+                            .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textSecondary)
+                            .frame(maxWidth: .infinity).padding(.vertical, 14)
                     }
                 }
                 .widgetCardPaddingOnly()
@@ -275,7 +294,7 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 7) {
             DS.cardLabel("24h Heatmap", icon: "square.grid.3x3.fill")
             HStack(spacing: 5) {
-                ForEach(state.coins) { coin in
+                ForEach(Array(state.coins.prefix(12))) { coin in
                     let ch = coin.priceChange24h ?? 0
                     VStack(spacing: 2) {
                         CoinAvatar(coin: coin, size: 18)

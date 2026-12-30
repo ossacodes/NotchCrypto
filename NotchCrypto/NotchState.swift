@@ -51,7 +51,15 @@ final class NotchState: ObservableObject {
     @Published var detailSeries: [Double] = []
     @Published var detailRange: ChartRange = .d7
     @Published var isLoadingDetail = false
-    @Published var searchText = ""
+    @Published var searchText = "" {
+        didSet { scheduleRemoteSearch() }
+    }
+
+    // Remote search results: every CoinGecko-listed coin beyond the loaded
+    // top-250 universe, fetched live as the user types (debounced).
+    @Published var remoteCoins: [Coin] = []
+    @Published var isSearchingRemote = false
+    private var searchTask: Task<Void, Never>?
 
     // Preferences (persisted)
     @Published var currency: CryptoCurrency {
@@ -93,6 +101,42 @@ final class NotchState: ObservableObject {
         guard !q.isEmpty else { return coins }
         return coins.filter {
             $0.name.lowercased().contains(q) || $0.symbol.lowercased().contains(q)
+        }
+    }
+
+    /// What the lists show while searching: local matches first (market-cap
+    /// order), then live remote hits for coins beyond the loaded universe —
+    /// so every listed coin can be found, not just the top 250.
+    var displayCoins: [Coin] {
+        let local = filteredCoins
+        let q = searchText.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return local }
+        let shownIds = Set(local.map(\.id))
+        let loadedIds = Set(coins.map(\.id))
+        let extra = remoteCoins.filter { !shownIds.contains($0.id) && !loadedIds.contains($0.id) }
+        return local + extra
+    }
+
+    private func scheduleRemoteSearch() {
+        searchTask?.cancel()
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else {
+            remoteCoins = []
+            isSearchingRemote = false
+            return
+        }
+        isSearchingRemote = true
+        let currency = self.currency
+        searchTask = Task { [weak self] in
+            // Debounce: wait for typing to settle, then hit the live search API.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard let self, !Task.isCancelled else { return }
+            let results = await CryptoService.searchCoins(query: query, currency: currency)
+            guard !Task.isCancelled,
+                  self.searchText.trimmingCharacters(in: .whitespaces) == query else { return }
+            let loadedIds = Set(self.coins.map(\.id))
+            self.remoteCoins = results.filter { !loadedIds.contains($0.id) }
+            self.isSearchingRemote = false
         }
     }
 
@@ -237,7 +281,12 @@ final class NotchState: ObservableObject {
         isRefreshing = true
         defer { isRefreshing = false }
         let fresh = await CryptoService.fetchSnapshot(currency: currency)
-        snapshot = fresh
+        var merged = fresh
+        // Preserve coins brought in via search (beyond the loaded top 250) so
+        // an open detail page or a pinned watchlist entry survives a sync.
+        let freshIds = Set(fresh.coins.map(\.id))
+        merged.coins.append(contentsOf: snapshot.coins.filter { !freshIds.contains($0.id) })
+        snapshot = merged
         // Overlay fast Binance 24h stats so prices/% are current even if CoinGecko lagged.
         if let stats = await CryptoService.fetchBinanceStats(currency: currency) {
             mergeBinanceStats(stats)
@@ -257,10 +306,30 @@ final class NotchState: ObservableObject {
     // MARK: Selection / detail
 
     func selectCoin(_ coin: Coin) {
+        // Searched coins live outside the loaded universe until opened:
+        // adopt them into the snapshot so detail lookups/realtime work.
+        if !snapshot.coins.contains(where: { $0.id == coin.id }) {
+            snapshot.coins.append(coin)
+        }
         selectedCoinId = coin.id
         detailSeries = coin.sparkline
         detailRange = .d7
         loadDetail()
+        // Light stub (search enrichment failed): fetch its full row now.
+        if coin.currentPrice == 0 || coin.sparkline.isEmpty {
+            let id = coin.id
+            let cur = currency
+            Task { [weak self] in
+                guard let self,
+                      let fresh = await CryptoService.fetchCoinsByIds([id], currency: cur)?.first else { return }
+                if let idx = self.snapshot.coins.firstIndex(where: { $0.id == id }) {
+                    self.snapshot.coins[idx] = fresh
+                }
+                if self.selectedCoinId == id && self.detailSeries.isEmpty {
+                    self.detailSeries = fresh.sparkline
+                }
+            }
+        }
     }
 
     func setDetailRange(_ range: ChartRange) {

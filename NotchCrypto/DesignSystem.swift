@@ -156,7 +156,7 @@ enum Fmt {
         if a >= 1000 { return "\(s)\(grouped(v, decimals: 0))" }
         if a >= 1 { return "\(s)\(grouped(v, decimals: 2))" }
         if a >= 0.01 { return "\(s)\(grouped(v, decimals: 3))" }
-        return "\(s)\(String(format: "%.4f", v))"
+        return "\(s)\(String(format: "%.5f", v))"
     }
 
     static func compactPrice(_ v: Double, currency: CryptoCurrency) -> String {
@@ -165,7 +165,8 @@ enum Fmt {
         if a >= 1000 { return "\(s)\(grouped(v, decimals: 0))" }
         if a >= 10 { return "\(s)\(grouped(v, decimals: 2))" }
         if a >= 1 { return "\(s)\(grouped(v, decimals: 2))" }
-        return "\(s)\(String(format: "%.3f", v))"
+        if a >= 0.01 { return "\(s)\(String(format: "%.3f", v))" }
+        return "\(s)\(String(format: "%.5f", v))"
     }
 
     static func compactMoney(_ v: Double, currency: CryptoCurrency) -> String {
