@@ -1,0 +1,136 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B7FA7D02339545558BD480CB /* NotchCryptoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96435C207A57495A92E07202 /* NotchCryptoApp.swift */; };
+		50C2C5CFD0CF4DF181BA8CF4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBBDF85129E4686BD29BE31 /* DesignSystem.swift */; };
+		E5BE039BD4B342319003EBEF /* Analysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD61C377F4D44CD8F9EB55D /* Analysis.swift */; };
+		509691079A004FF9AE688DB4 /* NotchState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE315A77048461FA32E883D /* NotchState.swift */; };
+		9830FCA697F14869A88BFCC6 /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EE42AEC799457AA89D2298 /* PanelController.swift */; };
+		DE00E2E457B842E0948A3695 /* CryptoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E470A12ACE804393AD459E80 /* CryptoModels.swift */; };
+		35796C1062F4499B8269ED5E /* CryptoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF55AF55D4A045D09F5FC089 /* CryptoService.swift */; };
+		0E9817294539422C9B01DC79 /* RealtimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA6CB797F964D158A95F244 /* RealtimeService.swift */; };
+		4DD91BED713E4AD2BAA5BF93 /* Charts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F105D5ABCC4501B20F359D /* Charts.swift */; };
+		4BF5BE9653B44E479AA4F492 /* CollapsedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAC2E23512C4411A6EE022C /* CollapsedView.swift */; };
+		F4CB8A4673854AE089C5FBA9 /* WidgetCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEA2CB742AD4705986D02C9 /* WidgetCards.swift */; };
+		18F0135254E243B09DBCA0C4 /* CoinViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDF59AC1D094FFE87B08697 /* CoinViews.swift */; };
+		F74C201B77EF4FC1BBD5C2C1 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB731A0ABE54C1EAA50FFD2 /* DashboardView.swift */; };
+		9E26AF17EC834BD9A4BD222B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD1684C290043EC84EF2ACB /* RootView.swift */; };
+		61F8D3684A3E44C186BE8599 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8002F0CCAB82409AB6053149 /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		96435C207A57495A92E07202 /* NotchCryptoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchCryptoApp.swift; sourceTree = "<group>"; };
+		BBBBDF85129E4686BD29BE31 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		3CD61C377F4D44CD8F9EB55D /* Analysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analysis.swift; sourceTree = "<group>"; };
+		3FE315A77048461FA32E883D /* NotchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchState.swift; sourceTree = "<group>"; };
+		D8EE42AEC799457AA89D2298 /* PanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelController.swift; sourceTree = "<group>"; };
+		E470A12ACE804393AD459E80 /* CryptoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoModels.swift; sourceTree = "<group>"; };
+		BF55AF55D4A045D09F5FC089 /* CryptoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoService.swift; sourceTree = "<group>"; };
+		EFA6CB797F964D158A95F244 /* RealtimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeService.swift; sourceTree = "<group>"; };
+		38F105D5ABCC4501B20F359D /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
+		9DAC2E23512C4411A6EE022C /* CollapsedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollapsedView.swift; sourceTree = "<group>"; };
+		EEEA2CB742AD4705986D02C9 /* WidgetCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCards.swift; sourceTree = "<group>"; };
+		4DDF59AC1D094FFE87B08697 /* CoinViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinViews.swift; sourceTree = "<group>"; };
+		DDB731A0ABE54C1EAA50FFD2 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		7CD1684C290043EC84EF2ACB /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		04B02BE6E2A64B898F3EDB1E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8002F0CCAB82409AB6053149 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		B517536BF32C4B59B422C0D2 /* NotchCrypto.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotchCrypto.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1467844A59149F3B7BCEE7C /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		60D969FF32B9481B92D38804 = {isa = PBXGroup; children = (7E83C1EE02834142897F28BA /* NotchCrypto */, 0EA5439414DC4012AC7C24CC /* Products */); sourceTree = "<group>"; };
+		0EA5439414DC4012AC7C24CC /* Products */ = {isa = PBXGroup; children = (B517536BF32C4B59B422C0D2 /* NotchCrypto.app */); sourceTree = "<group>"; };
+		7E83C1EE02834142897F28BA /* NotchCrypto */ = {isa = PBXGroup; children = (96435C207A57495A92E07202 /* NotchCryptoApp.swift */, BBBBDF85129E4686BD29BE31 /* DesignSystem.swift */, 3CD61C377F4D44CD8F9EB55D /* Analysis.swift */, 3FE315A77048461FA32E883D /* NotchState.swift */, D8EE42AEC799457AA89D2298 /* PanelController.swift */, 04B02BE6E2A64B898F3EDB1E /* Info.plist */, 8002F0CCAB82409AB6053149 /* AppIcon.icns */, 4F9F7A0FFC994F299C1807A4 /* Models */, DE24707C3416465E8DBBE6CF /* Services */, 70A57CFCD8124B1DBDEB9AED /* Views */); path = NotchCrypto; sourceTree = "<group>"; };
+		4F9F7A0FFC994F299C1807A4 /* Models */ = {isa = PBXGroup; children = (E470A12ACE804393AD459E80 /* CryptoModels.swift */); path = Models; sourceTree = "<group>"; };
+		DE24707C3416465E8DBBE6CF /* Services */ = {isa = PBXGroup; children = (BF55AF55D4A045D09F5FC089 /* CryptoService.swift */, EFA6CB797F964D158A95F244 /* RealtimeService.swift */); path = Services; sourceTree = "<group>"; };
+		70A57CFCD8124B1DBDEB9AED /* Views */ = {isa = PBXGroup; children = (38F105D5ABCC4501B20F359D /* Charts.swift */, 9DAC2E23512C4411A6EE022C /* CollapsedView.swift */, EEEA2CB742AD4705986D02C9 /* WidgetCards.swift */, 4DDF59AC1D094FFE87B08697 /* CoinViews.swift */, DDB731A0ABE54C1EAA50FFD2 /* DashboardView.swift */, 7CD1684C290043EC84EF2ACB /* RootView.swift */); path = Views; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CB1BB1F6538B4760A27F958C /* NotchCrypto */ = {isa = PBXNativeTarget; buildConfigurationList = 0AEE7CF155154F1BA203BA58 /* Build configuration list for PBXNativeTarget "NotchCrypto" */; buildPhases = (DEF2EA7C4E6F425BB808B9BB /* Sources */, A1467844A59149F3B7BCEE7C /* Frameworks */, 4D9572A0A540448188CB1B1B /* Resources */); buildRules = (); dependencies = (); name = NotchCrypto; productName = NotchCrypto; productReference = B517536BF32C4B59B422C0D2 /* NotchCrypto.app */; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4E01FFA2B76842388ED5DDB2 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = {CB1BB1F6538B4760A27F958C = {CreatedOnToolsVersion = 26.0; }; }; }; buildConfigurationList = 71C02B055F514DB18E3840B5 /* Build configuration list for PBXProject "NotchCrypto" */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; mainGroup = 60D969FF32B9481B92D38804; productRefGroup = 0EA5439414DC4012AC7C24CC /* Products */; projectDirPath = ""; projectRoot = ""; targets = (CB1BB1F6538B4760A27F958C /* NotchCrypto */); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4D9572A0A540448188CB1B1B /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (61F8D3684A3E44C186BE8599 /* AppIcon.icns in Resources */); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DEF2EA7C4E6F425BB808B9BB /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B7FA7D02339545558BD480CB /* NotchCryptoApp.swift in Sources */, 50C2C5CFD0CF4DF181BA8CF4 /* DesignSystem.swift in Sources */, E5BE039BD4B342319003EBEF /* Analysis.swift in Sources */, 509691079A004FF9AE688DB4 /* NotchState.swift in Sources */, 9830FCA697F14869A88BFCC6 /* PanelController.swift in Sources */, DE00E2E457B842E0948A3695 /* CryptoModels.swift in Sources */, 35796C1062F4499B8269ED5E /* CryptoService.swift in Sources */, 0E9817294539422C9B01DC79 /* RealtimeService.swift in Sources */, 4DD91BED713E4AD2BAA5BF93 /* Charts.swift in Sources */, 4BF5BE9653B44E479AA4F492 /* CollapsedView.swift in Sources */, F4CB8A4673854AE089C5FBA9 /* WidgetCards.swift in Sources */, 18F0135254E243B09DBCA0C4 /* CoinViews.swift in Sources */, F74C201B77EF4FC1BBD5C2C1 /* DashboardView.swift in Sources */, 9E26AF17EC834BD9A4BD222B /* RootView.swift in Sources */); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		72B73E4F22214AEDBABF6FAD /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SWIFT_VERSION = 5.0;
+DEBUG = 1;
+			}; name = Debug; };
+		EA77A1345312463495EABEBD /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SWIFT_VERSION = 5.0;
+			}; name = Release; };
+		9B0D5E2A6AC44ECD90606930 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotchCrypto/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ossacodes.NotchCrypto;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+DEBUG_INFORMATION_FORMAT = dwarf;
+			}; name = Debug; };
+		C1236222D22D4AE5B395B76F /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotchCrypto/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ossacodes.NotchCrypto;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+			}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		71C02B055F514DB18E3840B5 /* Build configuration list for PBXProject "NotchCrypto" */ = {isa = XCConfigurationList; buildConfigurations = (72B73E4F22214AEDBABF6FAD /* Debug */, EA77A1345312463495EABEBD /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		0AEE7CF155154F1BA203BA58 /* Build configuration list for PBXNativeTarget "NotchCrypto" */ = {isa = XCConfigurationList; buildConfigurations = (9B0D5E2A6AC44ECD90606930 /* Debug */, C1236222D22D4AE5B395B76F /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 4E01FFA2B76842388ED5DDB2 /* Project object */;
+}
