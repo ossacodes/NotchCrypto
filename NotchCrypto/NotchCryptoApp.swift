@@ -11,8 +11,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let c = PanelController(state: sharedState)
         controller = c
 
-        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8
+        // QA hooks (hidden): --qa-expanded --qa-detail=bitcoin --qa-tab=analysis --qa-quit-after=8 --qa-theme=light|dark|system
         let args = ProcessInfo.processInfo.arguments
+        if let themeArg = args.first(where: { $0.hasPrefix("--qa-theme=") }) {
+            let raw = String(themeArg.dropFirst("--qa-theme=".count)).lowercased()
+            if let theme = AppTheme(rawValue: raw.capitalized) { sharedState.appTheme = theme }
+        }
         if args.contains("--qa-expanded") {
             sharedState.isExpanded = true
         }
@@ -74,7 +78,7 @@ private struct MenuBarContent: View {
                     Text("₿").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("NotchCrypto").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                    Text("NotchCrypto").font(.system(size: 13, weight: .bold)).foregroundStyle(DS.textPrimary)
                     Text(state.snapshot.isLive ? "Live · \(Fmt.relativeTime(state.snapshot.updatedAt))" : "Demo data")
                         .font(.system(size: 10, weight: .medium)).foregroundStyle(DS.textSecondary)
                 }
@@ -85,20 +89,20 @@ private struct MenuBarContent: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("BTC \(Fmt.compactPrice(btc.currentPrice, currency: state.currency))")
-                            .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(DS.textPrimary)
                         Text(Fmt.percent(btc.priceChange24h) + " 24h")
                             .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(btc.priceChange24h))
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("ETH \(Fmt.compactPrice(eth.currentPrice, currency: state.currency))")
-                            .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(DS.textPrimary)
                         Text(Fmt.percent(eth.priceChange24h) + " 24h")
                             .font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.changeColor(eth.priceChange24h))
                     }
                 }
                 .padding(10)
-                .background(Color.white.opacity(0.06))
+                .background(DS.inputBg)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
@@ -110,9 +114,9 @@ private struct MenuBarContent: View {
                         .font(.system(size: 11.5, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.white)
+                .foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.white.opacity(0.10)).clipShape(Capsule())
+                .background(DS.fillStrong).clipShape(Capsule())
 
                 Button {
                     Task { await state.refresh() }
@@ -121,9 +125,9 @@ private struct MenuBarContent: View {
                         .font(.system(size: 11.5, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.white)
+                .foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.white.opacity(0.10)).clipShape(Capsule())
+                .background(DS.fillStrong).clipShape(Capsule())
 
                 Spacer()
 
@@ -133,7 +137,7 @@ private struct MenuBarContent: View {
                     Image(systemName: "power").font(.system(size: 12, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(DS.textPrimary.opacity(0.8))
                 .help("Quit NotchCrypto")
             }
             Text("Hover the notch to expand · Esc to collapse")
@@ -141,6 +145,7 @@ private struct MenuBarContent: View {
         }
         .padding(14)
         .frame(width: 280)
-        .background(Color(red: 0.05, green: 0.05, blue: 0.055))
+        .background(DS.panel)
+        .preferredColorScheme(state.appTheme.colorScheme)
     }
 }

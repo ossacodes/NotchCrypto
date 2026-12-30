@@ -21,11 +21,11 @@ struct DashboardView: View {
     private var header: some View {
         HStack(spacing: 8) {
             ZStack {
-                Circle().fill(Color.white).frame(width: 21, height: 21)
-                Image(systemName: "house.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(.black)
+                Circle().fill(DS.accentFill).frame(width: 21, height: 21)
+                Image(systemName: "house.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(DS.onAccent)
             }
             Text(state.selectedCoin != nil ? state.selectedCoin!.name : state.tab.rawValue)
-                .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                .font(.system(size: 13, weight: .bold)).foregroundStyle(DS.textPrimary)
             if let coin = state.selectedCoin {
                 Text(coin.upperSymbol).font(.system(size: 9, weight: .bold)).foregroundStyle(DS.textTertiary)
             }
@@ -39,7 +39,7 @@ struct DashboardView: View {
                     .font(.system(size: 9.5, weight: .semibold)).foregroundStyle(DS.textSecondary)
             }
             .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(Color.white.opacity(0.06)).clipShape(Capsule())
+            .background(DS.inputBg).clipShape(Capsule())
             .help("Realtime prices stream over websocket between full market syncs")
             .onAppear {
                 withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { livePulse = true }
@@ -50,7 +50,7 @@ struct DashboardView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(DS.textPrimary.opacity(0.85))
                     .rotationEffect(.degrees(state.isRefreshing ? 360 : 0))
             }
             .buttonStyle(.plain)
@@ -58,7 +58,7 @@ struct DashboardView: View {
 
             Button { state.collapse() } label: {
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.85))
+                    .font(.system(size: 11, weight: .bold)).foregroundStyle(DS.textPrimary.opacity(0.85))
             }
             .buttonStyle(.plain)
             .help("Collapse to notch (Esc)")
@@ -142,7 +142,7 @@ struct DashboardView: View {
                     ForEach(Array(state.filteredCoins.prefix(4))) { coin in
                         CoinRow(coin: coin)
                         if coin.id != state.filteredCoins.prefix(4).last?.id {
-                            Divider().background(Color.white.opacity(0.05)).padding(.leading, 52)
+                            Divider().background(DS.divider).padding(.leading, 52)
                         }
                     }
                     if state.filteredCoins.isEmpty {
@@ -170,7 +170,7 @@ struct DashboardView: View {
                     ForEach(Array(state.filteredCoins.enumerated()), id: \.offset) { i, coin in
                         CoinRow(coin: coin)
                         if i < state.filteredCoins.count - 1 {
-                            Divider().background(Color.white.opacity(0.05)).padding(.leading, 52)
+                            Divider().background(DS.divider).padding(.leading, 52)
                         }
                     }
                 }
@@ -191,7 +191,7 @@ struct DashboardView: View {
             if state.watchlistCoins.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "star").font(.system(size: 26)).foregroundStyle(DS.textTertiary)
-                    Text("Nothing pinned yet").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                    Text("Nothing pinned yet").font(.system(size: 12, weight: .semibold)).foregroundStyle(DS.textPrimary)
                     Text("Tap the star next to any coin to pin it here.")
                         .font(.system(size: 10.5, weight: .medium)).foregroundStyle(DS.textSecondary)
                 }
@@ -201,7 +201,7 @@ struct DashboardView: View {
                 VStack(spacing: 0) {
                     ForEach(state.watchlistCoins) { coin in
                         CoinRow(coin: coin)
-                        Divider().background(Color.white.opacity(0.05)).padding(.leading, 52)
+                        Divider().background(DS.divider).padding(.leading, 52)
                     }
                 }
                 .widgetCardPaddingOnly()
@@ -215,7 +215,7 @@ struct DashboardView: View {
         HStack(spacing: 8) {
             MiniStat(title: "Advancers", value: "\(state.gainers)", color: DS.green, icon: "arrow.up.forward")
             MiniStat(title: "Decliners", value: "\(state.losers)", color: DS.red, icon: "arrow.down.forward")
-            MiniStat(title: "Total Volume 24h", value: Fmt.compactMoney(state.snapshot.global.totalVolumeUSD, currency: state.currency), color: .white, icon: "arrow.left.arrow.right")
+            MiniStat(title: "Total Volume 24h", value: Fmt.compactMoney(state.snapshot.global.totalVolumeUSD, currency: state.currency), color: DS.textPrimary, icon: "arrow.left.arrow.right")
             MiniStat(title: "BTC Dominance", value: String(format: "%.1f%%", state.snapshot.global.btcDominance), color: DS.orange, icon: "bitcoinsign.circle.fill")
         }
     }
@@ -242,11 +242,11 @@ struct DashboardView: View {
                 ForEach(Array(state.coins.prefix(6))) { coin in
                     HStack(spacing: 8) {
                         CoinAvatar(coin: coin, size: 18)
-                        Text(coin.upperSymbol).font(.system(size: 10, weight: .bold)).foregroundStyle(.white).frame(width: 44, alignment: .leading)
+                        Text(coin.upperSymbol).font(.system(size: 10, weight: .bold)).foregroundStyle(DS.textPrimary).frame(width: 44, alignment: .leading)
                         GeometryReader { geo in
                             let v = min(abs(coin.priceChange7d ?? 0), 25)
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.08))
+                                RoundedRectangle(cornerRadius: 3).fill(DS.track)
                                 RoundedRectangle(cornerRadius: 3).fill(DS.changeColor(coin.priceChange7d).gradient)
                                     .frame(width: geo.size.width * CGFloat(v / 25))
                             }
@@ -280,7 +280,7 @@ struct DashboardView: View {
                     VStack(spacing: 2) {
                         CoinAvatar(coin: coin, size: 18)
                         Text(coin.upperSymbol)
-                            .font(.system(size: 8.5, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                            .font(.system(size: 8.5, weight: .bold)).foregroundStyle(DS.textPrimary).lineLimit(1)
                         Text(Fmt.percent(ch))
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(ch >= 0 ? DS.green : DS.red)
@@ -312,7 +312,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 2) {
                 DS.cardLabel("Sentiment", icon: "face.smiling.fill")
                 Text("\(state.snapshot.fearGreed.value) · \(state.snapshot.fearGreed.classification)")
-                    .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 13, weight: .bold)).foregroundStyle(DS.textPrimary)
                 Text(state.snapshot.fearGreed.value < 25 ? "Extreme fear often marks accumulation zones."
                     : state.snapshot.fearGreed.value > 75 ? "Extreme greed — caution on chasing."
                     : "Balanced sentiment across the market.")
@@ -334,7 +334,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Others").font(.system(size: 9, weight: .semibold)).foregroundStyle(DS.textSecondary)
                     Text(String(format: "%.1f%%", max(100 - state.snapshot.global.btcDominance - state.snapshot.global.ethDominance, 0)))
-                        .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        .font(.system(size: 15, weight: .bold)).foregroundStyle(DS.textPrimary)
                     Text("Altcoin share of total mcap").font(.system(size: 9, weight: .medium)).foregroundStyle(DS.textTertiary)
                 }
             }
@@ -360,9 +360,9 @@ struct DashboardView: View {
                             Button { state.setCurrency(c) } label: {
                                 Text("\(c.symbol) \(c.rawValue)")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(state.currency == c ? Color.black : .white)
+                                    .foregroundStyle(state.currency == c ? DS.onAccent : DS.textPrimary)
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(state.currency == c ? Color.white : Color.white.opacity(0.08))
+                                    .background(state.currency == c ? DS.accentFill : DS.fillSubtle)
                                     .clipShape(Capsule())
                             }.buttonStyle(.plain)
                         }
@@ -377,11 +377,31 @@ struct DashboardView: View {
                             Button { state.refreshSeconds = s } label: {
                                 Text("\(s)s")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(state.refreshSeconds == s ? Color.black : .white)
+                                    .foregroundStyle(state.refreshSeconds == s ? DS.onAccent : DS.textPrimary)
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(state.refreshSeconds == s ? Color.white : Color.white.opacity(0.08))
+                                    .background(state.refreshSeconds == s ? DS.accentFill : DS.fillSubtle)
                                     .clipShape(Capsule())
                             }.buttonStyle(.plain)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).widgetCardPaddingOnly()
+
+                VStack(alignment: .leading, spacing: 6) {
+                    DS.cardLabel("Appearance", icon: "paintpalette.fill")
+                    HStack(spacing: 5) {
+                        ForEach(AppTheme.allCases) { theme in
+                            Button { state.appTheme = theme } label: {
+                                Text(theme.rawValue)
+                                    .font(.system(size: 11, weight: .bold))
+                                    .lineLimit(1)
+                                    .foregroundStyle(state.appTheme == theme ? DS.onAccent : DS.textPrimary)
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(state.appTheme == theme ? DS.accentFill : DS.fillSubtle)
+                                .clipShape(Capsule())
+                            }.buttonStyle(.plain)
+                            .accessibilityLabel("\(theme.rawValue) theme")
+                            .accessibilityValue(state.appTheme == theme ? "Selected" : "")
                         }
                     }
                 }
@@ -397,15 +417,15 @@ struct DashboardView: View {
                         Task { await state.refresh() }
                     } label: {
                         Label("Refresh now", systemImage: "arrow.clockwise")
-                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.black)
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(DS.onAccent)
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Color.white).clipShape(Capsule())
+                            .background(DS.accentFill).clipShape(Capsule())
                     }.buttonStyle(.plain)
                     Button { NSApplication.shared.terminate(nil) } label: {
                         Label("Quit NotchCrypto", systemImage: "power")
-                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(DS.textPrimary)
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Color.white.opacity(0.10)).clipShape(Capsule())
+                            .background(DS.fillStrong).clipShape(Capsule())
                     }.buttonStyle(.plain)
                 }
             }
@@ -420,7 +440,7 @@ struct DashboardView: View {
                                   color: state.realtimeStatus.isLive ? DS.green : DS.yellow)
                         statusRow("Full sync", state.snapshot.isLive ? "CoinGecko" : "Demo snapshot",
                                   color: state.snapshot.isLive ? DS.green : DS.yellow)
-                        statusRow("Updated", Fmt.relativeTime(state.lastTickAt ?? state.snapshot.updatedAt), color: .white)
+                        statusRow("Updated", Fmt.relativeTime(state.lastTickAt ?? state.snapshot.updatedAt), color: DS.textPrimary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).widgetCardPaddingOnly()
@@ -451,7 +471,7 @@ struct DashboardView: View {
     private func settingsToggle(title: String, subtitle: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(DS.textPrimary)
                 Text(subtitle)
                     .font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -459,7 +479,7 @@ struct DashboardView: View {
             Spacer(minLength: 8)
             Button(action: action) {
                 ZStack(alignment: isOn ? .trailing : .leading) {
-                    Capsule().fill(isOn ? DS.green : Color.white.opacity(0.16))
+                    Capsule().fill(isOn ? DS.green : DS.fillStrong)
                         .frame(width: 40, height: 23)
                     Circle().fill(.white).frame(width: 19, height: 19).padding(2)
                 }
@@ -479,10 +499,10 @@ struct DashboardView: View {
     private func shortcutRow(keys: String, action: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(keys)
-                .font(.system(size: 10.5, weight: .bold)).foregroundStyle(.white)
+                .font(.system(size: 10.5, weight: .bold)).foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(Color.white.opacity(0.09)).clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75))
+                .background(DS.fillSubtle).clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(DS.cardBorder, lineWidth: 0.75))
             Text(action).font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -496,7 +516,7 @@ struct DashboardView: View {
             Image(systemName: "magnifyingglass").font(.system(size: 9, weight: .semibold)).foregroundStyle(DS.textTertiary)
             TextField("Search coins", text: $state.searchText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 11, weight: .medium)).foregroundStyle(.white)
+                .font(.system(size: 11, weight: .medium)).foregroundStyle(DS.textPrimary)
                 .frame(width: 110)
             if !state.searchText.isEmpty {
                 Button { state.searchText = "" } label: {
@@ -505,7 +525,7 @@ struct DashboardView: View {
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 5)
-        .background(Color.white.opacity(0.07))
+        .background(DS.inputBg)
         .clipShape(Capsule())
     }
 
@@ -526,11 +546,11 @@ struct BottomToolbar: View {
                 } label: {
                     ZStack {
                         if state.tab == tab && state.selectedCoin == nil {
-                            Circle().fill(Color.white).frame(width: 26, height: 26)
+                            Circle().fill(DS.accentFill).frame(width: 26, height: 26)
                         }
                         Image(systemName: tab.icon)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(state.tab == tab && state.selectedCoin == nil ? Color.black : Color.white.opacity(0.62))
+                            .foregroundStyle(state.tab == tab && state.selectedCoin == nil ? DS.onAccent : DS.textPrimary.opacity(0.62))
                     }
                     .frame(width: 34, height: 26)
                 }
@@ -540,23 +560,23 @@ struct BottomToolbar: View {
 
             Spacer(minLength: 12)
 
-            Divider().frame(height: 16).background(Color.white.opacity(0.12)).padding(.horizontal, 4)
+            Divider().frame(height: 16).background(DS.divider).padding(.horizontal, 4)
 
             Button {
                 Task { await state.refresh() }
             } label: {
                 Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.62)).frame(width: 30, height: 26)
+                    .foregroundStyle(DS.textPrimary.opacity(0.62)).frame(width: 30, height: 26)
             }.buttonStyle(.plain).help("Refresh")
 
             Button { state.tab = .settings; state.closeDetail() } label: {
                 Image(systemName: "slider.horizontal.3").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.62)).frame(width: 30, height: 26)
+                    .foregroundStyle(DS.textPrimary.opacity(0.62)).frame(width: 30, height: 26)
             }.buttonStyle(.plain).help("Settings")
 
             Button { state.collapse() } label: {
                 Image(systemName: "chevron.up").font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color.white.opacity(0.62)).frame(width: 30, height: 26)
+                    .foregroundStyle(DS.textPrimary.opacity(0.62)).frame(width: 30, height: 26)
             }.buttonStyle(.plain).help("Collapse")
         }
         .padding(.horizontal, 10).padding(.vertical, 4)
@@ -578,7 +598,7 @@ private struct MiniStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             DS.cardLabel(title, icon: icon)
-            Text(value).font(.system(size: 14.5, weight: .bold)).foregroundStyle(color == .white ? .white : color).lineLimit(1)
+            Text(value).font(.system(size: 14.5, weight: .bold)).foregroundStyle(color).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .widgetCardPaddingOnly()

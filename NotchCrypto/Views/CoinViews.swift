@@ -19,7 +19,7 @@ struct CoinRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
                     Text(coin.name)
-                        .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white)
+                        .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Text(coin.upperSymbol)
                         .font(.system(size: 9, weight: .bold)).foregroundStyle(DS.textTertiary)
@@ -60,7 +60,7 @@ struct CoinRow: View {
         .padding(.vertical, 5)
         .padding(.horizontal, 10)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(state.selectedCoinId == coin.id ? Color.white.opacity(0.09) : Color.clear))
+            .fill(state.selectedCoinId == coin.id ? DS.fillSubtle : Color.clear))
         .contentShape(Rectangle())
         .onTapGesture { state.selectCoin(coin) }
     }
@@ -90,9 +90,9 @@ struct CoinDetailView: View {
                         Image(systemName: "chevron.left").font(.system(size: 11, weight: .bold))
                         Text("All coins").font(.system(size: 11.5, weight: .semibold))
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.textPrimary)
                     .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(Color.white.opacity(0.08))
+                    .background(DS.fillSubtle)
                     .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -100,7 +100,7 @@ struct CoinDetailView: View {
                 CoinAvatar(coin: coin, size: 32)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 5) {
-                        Text(coin.name).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        Text(coin.name).font(.system(size: 15, weight: .bold)).foregroundStyle(DS.textPrimary)
                         Text(coin.upperSymbol).font(.system(size: 10, weight: .bold)).foregroundStyle(DS.textTertiary)
                     }
                     Text("Rank #\(coin.rank ?? 0) · \(Fmt.compactMoney(coin.marketCap ?? 0, currency: state.currency)) mcap")
@@ -120,7 +120,7 @@ struct CoinDetailView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(state.watchlist.contains(coin.id) ? DS.yellow : DS.textSecondary)
                         .padding(7)
-                        .background(Color.white.opacity(0.08)).clipShape(Circle())
+                        .background(DS.fillSubtle).clipShape(Circle())
                 }
                 .buttonStyle(.plain)
             }
@@ -140,9 +140,9 @@ struct CoinDetailView: View {
                             Button { state.setDetailRange(r) } label: {
                                 Text(r.rawValue)
                                     .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(state.detailRange == r ? Color.black : DS.textSecondary)
+                                    .foregroundStyle(state.detailRange == r ? DS.onAccent : DS.textSecondary)
                                     .padding(.horizontal, 9).padding(.vertical, 4)
-                                    .background(state.detailRange == r ? Color.white : Color.white.opacity(0.07))
+                                    .background(state.detailRange == r ? DS.accentFill : DS.inputBg)
                                     .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -174,12 +174,12 @@ struct CoinDetailView: View {
                         Text("\(analysis.signalScore)")
                             .font(.system(size: 17, weight: .bold)).foregroundStyle(analysis.signalColor)
                         Text(analysis.signalLabel)
-                            .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.white)
+                            .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(DS.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.65)
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.10))
+                            RoundedRectangle(cornerRadius: 3).fill(DS.track)
                             RoundedRectangle(cornerRadius: 3).fill(analysis.signalColor.gradient)
                                 .frame(width: geo.size.width * CGFloat(analysis.signalScore) / 100)
                         }
@@ -227,7 +227,7 @@ struct CoinDetailView: View {
             DS.cardLabel("24h Range", icon: "arrow.left.arrow.right")
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.10)).frame(height: 6)
+                    RoundedRectangle(cornerRadius: 3).fill(DS.track).frame(height: 6)
                     RoundedRectangle(cornerRadius: 3).fill(coin.accent.gradient)
                         .frame(width: geo.size.width * rangeFraction, height: 6)
                     Circle().fill(.white).frame(width: 11, height: 11)
@@ -241,7 +241,7 @@ struct CoinDetailView: View {
                     .font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textSecondary)
                 Spacer()
                 Text("now \(Fmt.compactPrice(coin.currentPrice, currency: state.currency))")
-                    .font(.system(size: 9.5, weight: .semibold)).foregroundStyle(.white)
+                    .font(.system(size: 9.5, weight: .semibold)).foregroundStyle(DS.textPrimary)
                 Spacer()
                 Text(Fmt.compactPrice(coin.high24h ?? (series.max() ?? 0), currency: state.currency))
                     .font(.system(size: 9.5, weight: .medium)).foregroundStyle(DS.textSecondary)
@@ -278,7 +278,7 @@ private struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             DS.cardLabel(title, icon: icon)
-            Text(value).font(.system(size: 14.5, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+            Text(value).font(.system(size: 14.5, weight: .bold)).foregroundStyle(DS.textPrimary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .widgetCard()

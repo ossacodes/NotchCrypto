@@ -14,6 +14,7 @@ struct RootView: View {
             content
         }
         .frame(width: geometry.visualSize.width, height: geometry.visualSize.height)
+        .preferredColorScheme(state.appTheme.colorScheme)
         .onHover { hovering in
             hoverTask?.cancel()
             if hovering {
@@ -78,12 +79,11 @@ struct RootView: View {
     private var panelShape: some View {
         panelPath
             .fill(
-                LinearGradient(colors: [Color(red: 0.030, green: 0.030, blue: 0.036),
-                                        DS.panel],
+                LinearGradient(colors: [DS.panelTop, DS.panel],
                                startPoint: .top, endPoint: .bottom))
             .overlay(
                 panelPath
-                    .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+                    .strokeBorder(DS.cardBorder, lineWidth: 1)
             )
             .panelShadow()
     }

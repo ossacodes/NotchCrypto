@@ -1,26 +1,94 @@
+import AppKit
 import SwiftUI
+
+/// User-selectable appearance (Settings → Appearance), persisted in UserDefaults.
+enum AppTheme: String, CaseIterable, Identifiable {
+    case dark = "Dark"
+    case light = "Light"
+    case system = "System"
+
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .dark: return "moon.fill"
+        case .light: return "sun.max.fill"
+        case .system: return "circle.lefthalf.fill"
+        }
+    }
+
+    /// SwiftUI scheme to force; nil = follow macOS.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .dark: return .dark
+        case .light: return .light
+        case .system: return nil
+        }
+    }
+
+    /// AppKit appearance for the hosting panel (keeps dynamic NSColors in sync).
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .dark: return NSAppearance(named: .darkAqua)
+        case .light: return NSAppearance(named: .aqua)
+        case .system: return nil
+        }
+    }
+}
 
 /// Visual language modelled on the reference: pure-black flush panel,
 /// charcoal cards, hairline borders, tiny tracked-out caps labels.
+/// Every token is a dynamic colour: the dark values are the original
+/// palette, the light values are the matching light palette. They flip
+/// when the root view applies `preferredColorScheme` (see RootView) or
+/// when the panel's NSAppearance changes.
 enum DS {
+    private static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> NSColor {
+        NSColor(red: r, green: g, blue: b, alpha: a)
+    }
+
+    /// Dynamic colour resolved from the current appearance (darkAqua vs aqua).
+    private static func dyn(dark: NSColor, light: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+        })
+    }
+
     // Panel & cards
-    static let panel = Color(red: 0.020, green: 0.020, blue: 0.024)      // ~#050506
-    static let card = Color.white.opacity(0.055)
-    static let cardStrong = Color.white.opacity(0.085)
-    static let cardBorder = Color.white.opacity(0.075)
-    static let toolbarBg = Color.white.opacity(0.055)
+    static let panelTop = dyn(dark: rgb(0.030, 0.030, 0.036), light: rgb(1, 1, 1))
+    static let panel = dyn(dark: rgb(0.020, 0.020, 0.024),      // ~#050506
+                           light: rgb(0.949, 0.949, 0.961))    // ~#F2F2F5
+    static let card = dyn(dark: rgb(1, 1, 1, 0.055), light: rgb(1, 1, 1))
+    static let cardStrong = dyn(dark: rgb(1, 1, 1, 0.085), light: rgb(0, 0, 0, 0.06))
+    static let cardBorder = dyn(dark: rgb(1, 1, 1, 0.075), light: rgb(0, 0, 0, 0.09))
+    static let toolbarBg = dyn(dark: rgb(1, 1, 1, 0.055), light: rgb(1, 1, 1))
+    static let inputBg = dyn(dark: rgb(1, 1, 1, 0.07), light: rgb(0, 0, 0, 0.055))
+    static let fillSubtle = dyn(dark: rgb(1, 1, 1, 0.08), light: rgb(0, 0, 0, 0.06))
+    static let fillStrong = dyn(dark: rgb(1, 1, 1, 0.12), light: rgb(0, 0, 0, 0.10))
+    static let track = dyn(dark: rgb(1, 1, 1, 0.10), light: rgb(0, 0, 0, 0.08))
+    static let divider = dyn(dark: rgb(1, 1, 1, 0.07), light: rgb(0, 0, 0, 0.08))
+    static let shadowColor = dyn(dark: rgb(0, 0, 0, 0.55), light: rgb(0, 0, 0, 0.22))
+
+    // Inverted accents (selected pills, header badge, toolbar selection)
+    static let accentFill = dyn(dark: rgb(1, 1, 1), light: rgb(0.078, 0.078, 0.090))
+    static let onAccent = dyn(dark: rgb(0, 0, 0), light: rgb(1, 1, 1))
 
     // Text
-    static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.48)
-    static let textTertiary = Color.white.opacity(0.30)
+    static let textPrimary = dyn(dark: rgb(1, 1, 1), light: rgb(0.078, 0.078, 0.090))
+    static let textSecondary = dyn(dark: rgb(1, 1, 1, 0.48), light: rgb(0, 0, 0, 0.58))
+    static let textTertiary = dyn(dark: rgb(1, 1, 1, 0.30), light: rgb(0, 0, 0, 0.40))
 
-    // Market colours
-    static let green = Color(red: 0.110, green: 0.780, blue: 0.460)      // ~#1CC775
-    static let red = Color(red: 0.918, green: 0.224, blue: 0.263)        // ~#EA3943
-    static let yellow = Color(red: 0.960, green: 0.770, blue: 0.200)
-    static let orange = Color(red: 0.973, green: 0.576, blue: 0.102)     // BTC
-    static let blue = Color(red: 0.320, green: 0.560, blue: 0.980)
+    // Market colours (slightly deepened in light mode for contrast on white)
+    static let green = dyn(dark: rgb(0.110, 0.780, 0.460),      // ~#1CC775
+                           light: rgb(0.040, 0.620, 0.340))
+    static let red = dyn(dark: rgb(0.918, 0.224, 0.263),        // ~#EA3943
+                         light: rgb(0.880, 0.160, 0.200))
+    static let yellow = dyn(dark: rgb(0.960, 0.770, 0.200),
+                            light: rgb(0.820, 0.580, 0.040))
+    static let orange = dyn(dark: rgb(0.973, 0.576, 0.102),     // BTC
+                            light: rgb(0.900, 0.500, 0.060))
+    static let blue = dyn(dark: rgb(0.320, 0.560, 0.980),
+                          light: rgb(0.160, 0.420, 0.920))
 
     static func changeColor(_ v: Double?) -> Color {
         guard let v else { return textSecondary }
@@ -75,7 +143,7 @@ extension View {
     }
 
     func panelShadow() -> some View {
-        shadow(color: .black.opacity(0.55), radius: 22, x: 0, y: 12)
+        shadow(color: DS.shadowColor, radius: 22, x: 0, y: 12)
     }
 }
 

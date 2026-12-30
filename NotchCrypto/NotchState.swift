@@ -72,6 +72,9 @@ final class NotchState: ObservableObject {
     @Published var flashOnTick: Bool {
         didSet { UserDefaults.standard.set(flashOnTick, forKey: "flashOnTick") }
     }
+    @Published var appTheme: AppTheme {
+        didSet { UserDefaults.standard.set(appTheme.rawValue, forKey: "appTheme") }
+    }
 
     private var timerTask: Task<Void, Never>?
     private var detailTask: Task<Void, Never>?
@@ -107,6 +110,8 @@ final class NotchState: ObservableObject {
         watchlist = Set(UserDefaults.standard.stringArray(forKey: "watchlist") ?? ["bitcoin", "ethereum", "solana"])
         hoverToExpand = UserDefaults.standard.object(forKey: "hoverToExpand") as? Bool ?? true
         flashOnTick = UserDefaults.standard.object(forKey: "flashOnTick") as? Bool ?? true
+        appTheme = UserDefaults.standard.string(forKey: "appTheme")
+            .flatMap(AppTheme.init(rawValue:)) ?? .dark
         snapshot = CryptoService.demoSnapshot(currency: savedCurrency)
         startTimer()
         startRealtime()

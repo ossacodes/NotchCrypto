@@ -33,9 +33,11 @@ position bar and distance-from-ATH card.
 **Analysis tab** — market breadth, best/worst performers, 7-day momentum bars,
 sentiment gauge, dominance rings, and a 24h heatmap of all coins.
 
-**Settings** — currency (USD/EUR/GBP), full-sync interval (30/60/120s), hover-to-expand
-toggle, “flash on tick” toggle (disable the green/red price-flash animation; realtime
-prices themselves keep updating), live feed status, keyboard shortcuts.
+**Settings** — currency (USD/EUR/GBP), full-sync interval (30/60/120s), appearance
+(Dark / Light / System — light theme switches the whole panel, including the menu-bar
+popover), hover-to-expand toggle, “flash on tick” toggle (disable the green/red
+price-flash animation; realtime prices themselves keep updating), live feed status,
+keyboard shortcuts.
 
 ## Behaviour
 

@@ -108,7 +108,7 @@ struct AreaChartView: View {
                         p.move(to: CGPoint(x: rect.minX, y: y))
                         p.addLine(to: CGPoint(x: rect.maxX, y: y))
                     }
-                    .stroke(Color.white.opacity(0.055), lineWidth: 1)
+                    .stroke(DS.divider, lineWidth: 1)
                 }
                 if values.count > 1 {
                     // fill
@@ -119,7 +119,7 @@ struct AreaChartView: View {
                         .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     if let p = pts.last {
                         Circle().fill(color.opacity(0.22)).frame(width: 14, height: 14).position(p)
-                        Circle().fill(.white).frame(width:  caveDot, height: caveDot).position(p)
+                        Circle().fill(DS.textPrimary).frame(width:  caveDot, height: caveDot).position(p)
                         Circle().stroke(color, lineWidth: 2).frame(width: 7, height: 7).position(p)
                     }
                 }
@@ -146,7 +146,7 @@ struct AreaChartView: View {
 
 struct BarSparkView: View {
     var values: [Double]
-    var color: Color = .white
+    var color: Color = DS.textPrimary
     var highlightLast: Bool = true
 
     var body: some View {
@@ -159,7 +159,7 @@ struct BarSparkView: View {
                     let frac = CGFloat(max((v - minV) / span, 0))
                     let isLast = i == values.count - 1
                     RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                        .fill(isLast && highlightLast ? Color.white : color.opacity(isLast ? 0.95 : 0.38))
+                        .fill(isLast && highlightLast ? DS.textPrimary : color.opacity(isLast ? 0.95 : 0.38))
                         .frame(height: max(2, geo.size.height * (0.20 + 0.80 * frac)))
                         .frame(maxWidth: .infinity)
                 }
@@ -175,20 +175,20 @@ struct RingView: View {
     var value: Double          // 0...100
     var label: String
     var centerText: String? = nil
-    var color: Color = .white
+    var color: Color = DS.textPrimary
     var size: CGFloat = 52
 
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
-                Circle().stroke(Color.white.opacity(0.10), lineWidth: 3.5)
+                Circle().stroke(DS.track, lineWidth: 3.5)
                 Circle()
                     .trim(from: 0, to: CGFloat(min(max(value / 100, 0), 1)))
                     .stroke(color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text(centerText ?? "\(Int(value.rounded()))")
                     .font(.system(size: size * 0.30, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.textPrimary)
             }
             .frame(width: size, height: size)
             Text(label.uppercased())
@@ -210,7 +210,7 @@ struct GaugeView: View {
     var body: some View {
         ZStack {
             // track
-            ArcShape().stroke(Color.white.opacity(0.09), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+            ArcShape().stroke(DS.track, style: StrokeStyle(lineWidth: 9, lineCap: .round))
             // gradient value arc (drawn in segments is overkill; use red->yellow->green via trimmed arcs is complex,
             // single dynamic colour reads clearer at this size)
             ArcShape()
@@ -283,7 +283,7 @@ struct CoinAvatar: View {
             } else {
                 Text(glyph)
                     .font(.system(size: size * 0.52, weight: .bold))
-                    .foregroundStyle(coin.accent == Color(red: 0.450, green: 0.510, blue: 0.580) ? Color.white.opacity(0.85) : coin.accent)
+                    .foregroundStyle(coin.accent == Color(red: 0.450, green: 0.510, blue: 0.580) ? DS.textPrimary.opacity(0.85) : coin.accent)
             }
         }
         .frame(width: size, height: size)
@@ -299,7 +299,7 @@ struct FlashPriceText: View {
     var up: Bool
     var fontSize: CGFloat = 12.5
     var weight: Font.Weight = .bold
-    var baseColor: Color = .white
+    var baseColor: Color = DS.textPrimary
 
     @State private var flashColor: Color?
 

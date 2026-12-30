@@ -114,6 +114,12 @@ final class PanelController {
         p.isMovable = false
         p.hidesOnDeactivate = false
         p.ignoresMouseEvents = false
+        p.appearance = state.appTheme.nsAppearance
+        // Keep the panel appearance in step with Settings → Appearance so
+        // dynamic colours (and system controls) flip between light/dark.
+        state.$appTheme
+            .sink { [weak p] theme in p?.appearance = theme.nsAppearance }
+            .store(in: &cancellables)
 
         let hosting = NSHostingView(rootView: RootView(geometry: geometry).environmentObject(state))
         hosting.wantsLayer = true

@@ -77,11 +77,11 @@ private struct FearDot: View {
                 .frame(width: 6, height: 6)
             Text("\(value)")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(DS.textPrimary.opacity(0.85))
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background(Color.white.opacity(0.07))
+        .background(DS.inputBg)
         .clipShape(Capsule())
     }
 }
